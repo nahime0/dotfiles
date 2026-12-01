@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Provide native Desktop-N shortcuts that Space Rabbit can intercept."""
+import datetime
+import os
+import plistlib
+import subprocess
+from pathlib import Path
+
+DOMAIN = "com.apple.symbolichotkeys"
+exported = subprocess.run(
+    ["/usr/bin/defaults", "export", DOMAIN, "-"], capture_output=True, check=True
+).stdout
+preferences = plistlib.loads(exported)
+hotkeys = preferences.get("AppleSymbolicHotKeys", {})
+# Physical number-row keys. Space Rabbit interprets the desktop index from
+# the symbolic hotkey ID, independently of the current keyboard layout.
+keycodes = (18, 19, 20, 21, 23, 22, 26, 28, 25)
+updates = []
+for index, keycode in enumerate(keycodes, 1):
+    identifier = str(117 + index)
+    # Preserve pre-existing bindings, including explicitly disabled ones.
+    if identifier in hotkeys:
+        continue
+    entry = {
+        "enabled": True,
+        "value": {"type": "standard", "parameters": [ord(str(index)), keycode, 0xC0000]},
+    }
+    updates.extend([identifier, plistlib.dumps(entry).decode()])
+
+# Retire only the exact Desktop-10 binding installed by the older helper.
+retired = {
+    "enabled": True,
+    "value": {"type": "standard", "parameters": [48, 29, 0xC0000]},
+}
+if hotkeys.get("127") == retired:
+    retired["enabled"] = False
+    updates.extend(["127", plistlib.dumps(retired).decode()])
+
+if updates:
+    state = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state")))
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    backup = state / "dotfiles/backups" / stamp / f"{DOMAIN}.plist"
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    backup.write_bytes(exported)
+    backup.chmod(0o600)
+    subprocess.run(
+        ["/usr/bin/defaults", "write", DOMAIN, "AppleSymbolicHotKeys", "-dict-add", *updates],
+        check=True,
+    )
+    print(f"Updated {len(updates) // 2} native desktop shortcuts; backup: {backup}")
+    print("Restart Space Rabbit to read the new native shortcuts.")
+else:
+    print("Native desktop shortcuts already configured; no changes.")

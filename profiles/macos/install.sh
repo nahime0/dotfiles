@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 [[ "$DOTFILES_APPLY" != true || $(uname -s) == Darwin ]] || die "The macos profile can only be installed on macOS"
 
+# Match System Settings: shortest initial delay and fastest key repeat.
+run defaults write NSGlobalDomain InitialKeyRepeat -int 15
+run defaults write NSGlobalDomain KeyRepeat -int 2
+
 link_file "$DOTFILES_ROOT/config/git/gitconfig" "$HOME/.gitconfig"
 link_file "$DOTFILES_ROOT/config/git/gitignore" "$HOME/.gitignore"
 link_file "$DOTFILES_ROOT/config/kitty" "$HOME/.config/kitty"
@@ -54,6 +58,9 @@ ensure_source_line "$HOME/.zshrc" "$zshrc_source_line"
 
 link_file "$DOTFILES_ROOT/config/aerospace" "$HOME/.config/aerospace"
 link_file "$DOTFILES_ROOT/config/hammerspoon" "$HOME/.hammerspoon"
+if [[ -d "/Applications/Space Rabbit.app" ]]; then
+  run "$DOTFILES_ROOT/config/hammerspoon/Spoons/Spaces.spoon/configure-space-rabbit"
+fi
 link_file "$DOTFILES_ROOT/config/phpactor" "$HOME/.config/phpactor"
 link_file "$DOTFILES_ROOT/config/micro" "$HOME/.config/micro"
 link_file "$DOTFILES_ROOT/config/ideavim/ideavimrc" "$HOME/.ideavimrc"

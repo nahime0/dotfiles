@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+app_path=${HAMMERSPOON_APP:-/Applications/Hammerspoon.app}
+headers="$app_path/Contents/Frameworks/LuaSkin.framework/Headers"
+cache_dir="${XDG_CACHE_HOME:-$HOME/Library/Caches}/dotfiles/hammerspoon"
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Contents/Info.plist")
+target="$cache_dir/space-move-$(uname -m)-$version.so"
+
+if [ ! -f "$target" ] || [ "$source_dir/native_move.m" -nt "$target" ] || [ "$source_dir/build-native" -nt "$target" ]; then
+    mkdir -p "$cache_dir"
+    temp_path="$target.$$.tmp"
+    trap 'rm -f "$temp_path"' EXIT HUP INT TERM
+    /usr/bin/xcrun clang -bundle -fobjc-arc -Wall -Wextra \
+        -undefined dynamic_lookup -framework Foundation -I "$headers" \
+        "$source_dir/native_move.m" -o "$temp_path"
+    mv "$temp_path" "$target"
+fi
+printf '%s\n' "$target"

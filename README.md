@@ -135,6 +135,10 @@ private operations it performs. If it is absent, setup reports it and continues.
 
 ### macOS
 
+The profile sets `InitialKeyRepeat=15` and `KeyRepeat=2`, matching the shortest
+initial delay and fastest key repeat in System Settings. These preferences are
+applied by `./setup --profile macos --apply`.
+
 The macOS profile links the original terminal, Zsh, tmux and Neovim
 configurations. Install platform applications separately; this repository no
 longer bootstraps Homebrew.
