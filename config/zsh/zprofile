@@ -18,3 +18,7 @@ export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 
 # User-local executables
 export PATH="$HOME/.local/bin:$PATH"
+
+# >>> Codex installer >>>
+export PATH="/Users/nahime/.local/bin:$PATH"
+# <<< Codex installer <<<
