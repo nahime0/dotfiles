@@ -18,8 +18,7 @@ install_tmux_binder
 clone_git_repo "https://github.com/omerxx/tmux-sessionx.git" "$HOME/.config/tmux/plugins/tmux-sessionx"
 link_file "$DOTFILES_ROOT/config/zsh/zshenv" "$HOME/.zshenv"
 link_file "$DOTFILES_ROOT/config/zsh/zprofile" "$HOME/.zprofile"
-link_file "$DOTFILES_ROOT/config/zsh/p10k.zsh" "$HOME/.zsh/p10k.zsh"
-link_file "$DOTFILES_ROOT/config/zsh/p10k-overrides.zsh" "$HOME/.zsh/p10k-overrides.zsh"
+source "$DOTFILES_ROOT/profiles/macos/shell/install.sh"
 
 # ~/.zshrc stays a local file: installers such as Herd, bun or broot append to
 # it, and a symbolic link would send those lines into the tracked configuration.

@@ -121,6 +121,55 @@ class InstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_prompt_migration_preserves_previous_files_and_is_repeatable(self):
+        config = self.home / ".config/starship.toml"
+        config.parent.mkdir()
+        config.write_text("# previous local prompt\n")
+        old_link = self.home / ".zsh/p10k.zsh"
+        old_link.parent.mkdir()
+        old_link.symlink_to(ROOT / "config/zsh/p10k.zsh")
+        theme = self.home / ".oh-my-zsh/custom/themes/powerlevel10k"
+        theme.mkdir(parents=True)
+        subprocess.run(["git", "init", "--quiet", str(theme)], check=True)
+        subprocess.run(["git", "-C", str(theme), "remote", "add", "origin",
+                        "https://github.com/romkatv/powerlevel10k.git"], check=True)
+        (theme / "local.zsh").write_text("# keep local theme edits\n")
+        script = 'source "$DOTFILES_ROOT/profiles/macos/shell/install.sh"'
+        self.public(script)
+        self.assertEqual(config.resolve(), ROOT / "config/starship.toml")
+        self.assertEqual((self.backups / ".config/starship.toml").read_text(),
+                         "# previous local prompt\n")
+        self.assertTrue((self.backups / ".zsh/p10k.zsh").is_symlink())
+        self.assertEqual((self.backups / ".oh-my-zsh/custom/themes/powerlevel10k/local.zsh").read_text(),
+                         "# keep local theme edits\n")
+        self.assertFalse(old_link.is_symlink())
+        self.assertFalse(theme.exists())
+        before = sorted(str(path.relative_to(self.backups)) for path in self.backups.rglob("*"))
+        self.public(script)
+        self.assertEqual(before, sorted(str(path.relative_to(self.backups)) for path in self.backups.rglob("*")))
+
+    def test_prompt_dry_run_does_not_move_old_config(self):
+        link = self.home / ".zsh/p10k.zsh"
+        link.parent.mkdir()
+        link.symlink_to(ROOT / "config/zsh/p10k.zsh")
+        self.public('source "$DOTFILES_ROOT/profiles/macos/shell/install.sh"', apply=False)
+        self.assertTrue(link.is_symlink())
+        self.assertFalse((self.home / ".config").exists())
+        self.assertFalse(self.backups.exists())
+
+    def test_prompt_install_honours_xdg_and_preserves_independent_configs(self):
+        self.env["XDG_CONFIG_HOME"] = str(self.home / "custom config")
+        local_config = self.home / ".p10k.zsh"
+        local_config.write_text("# independent local config\n")
+        link = self.home / ".zsh/p10k.zsh"
+        link.parent.mkdir()
+        link.symlink_to(local_config)
+        self.public('source "$DOTFILES_ROOT/profiles/macos/shell/install.sh"')
+        self.assertEqual((self.home / "custom config/starship.toml").resolve(), ROOT / "config/starship.toml")
+        self.assertEqual(link.resolve(), local_config.resolve())
+        self.assertEqual(local_config.read_text(), "# independent local config\n")
+        self.assertFalse(self.backups.exists())
+
     @unittest.skipUnless(PRIVATE_AVAILABLE and os.uname().sysname == "Darwin",
                          "requires macOS and the optional private checkout")
     def test_private_install_preserves_local_ssh_keys_and_reapplies_cleanly(self):

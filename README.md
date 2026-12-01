@@ -149,6 +149,15 @@ from a graphical application. Install 1Password at its standard application
 path and enable its SSH agent. Setup backs up the old managed signing-wrapper
 symlink when migrating an existing installation.
 
+The macOS Zsh prompt uses Starship with the same compact layout as Omarchy:
+the last two directory components, Git branch/status and a cyan `❯` (`✗` after
+a failed command). ANSI colours follow the terminal's light/dark palette.
+`config/starship.toml` is linked to `~/.config/starship.toml` (or
+`$XDG_CONFIG_HOME/starship.toml`), and the macOS mise manifest installs Starship.
+Setup backs up the old managed Powerlevel10k links and installed theme; Oh My
+Zsh still provides completion and shell helpers. Open a new shell after
+migrating. Omarchy keeps its own native Starship configuration.
+
 Neovim's Vue support runs `vue_ls` alongside `vtsls` and the mise-managed
 `@vue/typescript-plugin`. Vue uses vtsls's TypeScript SDK to avoid an incompatible
 automatically resolved peer dependency. The macOS manifest also declares
