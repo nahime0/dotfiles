@@ -94,6 +94,7 @@ class DesktopTests(unittest.TestCase):
             desktop.configure(self.config, self.home, self.backups, True)
         self.assertEqual(files, {p: p.stat().st_mtime_ns for p in self.config.rglob("*") if p.is_file()})
 
+    @unittest.skipUnless(os.uname().sysname == "Linux", "Omarchy apply requires Linux")
     def test_focused_installer_links_modules_and_keeps_host_settings(self):
         monitor = self.config / "hypr/monitors.lua"
         monitor.write_text("-- private host setting\n")
