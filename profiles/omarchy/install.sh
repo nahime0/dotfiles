@@ -5,8 +5,8 @@
 
 install_cursor_extension() {
   local extension=$1
-  command -v cursor >/dev/null 2>&1 || return
-  [[ "$extension" =~ ^[a-zA-Z0-9._-]+$ ]] || return
+  command -v cursor >/dev/null 2>&1 || return 0
+  [[ "$extension" =~ ^[a-zA-Z0-9._-]+$ ]] || return 0
   cursor --list-extensions 2>/dev/null | grep -Fxiq "$extension" || run cursor --install-extension "$extension"
 }
 
@@ -34,7 +34,7 @@ install_cursor_settings() {
   install_cursor_extension "IllegalStudio.nord-light-theme"
 
   copy_file "$source" "$target"
-  [[ -n "$theme" ]] || return
+  [[ -n "$theme" ]] || return 0
 
   escaped=${theme//&/\\&}
   escaped=${escaped//|/\\|}
@@ -70,5 +70,7 @@ link_file "$DOTFILES_ROOT/bin/project-switcher" "$HOME/.local/bin/p"
 link_file "$DOTFILES_ROOT/bin/tailscale-config" "$HOME/.local/bin/tailscale-config"
 link_file "$DOTFILES_ROOT/profiles/omarchy/shell/aliases.sh" "$HOME/.config/bash/dotfiles.sh"
 ensure_source_line "$HOME/.bashrc" '[[ -r "$HOME/.config/bash/dotfiles.sh" ]] && source "$HOME/.config/bash/dotfiles.sh"'
+source "$DOTFILES_ROOT/profiles/omarchy/shell/install.sh"
+install_omarchy_shell
 
 log "Preserved: Omarchy terminal theme and settings outside kitty/local.conf, monitor/device configuration, Cursor and Neovim theme files"

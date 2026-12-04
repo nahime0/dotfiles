@@ -229,5 +229,5 @@ if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 else
   PROMPT='%F{cyan}%2~%f %B%F{cyan}❯%f%b '
-  RPROMPT=''
+  RPROMPT='%F{cyan}%m%f'
 fi

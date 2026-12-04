@@ -39,8 +39,9 @@ the installed tools are active outside this repository as well.
 The installer does not install Homebrew. System and desktop packages remain the
 responsibility of Omarchy/pacman; mise is used for portable runtimes and CLIs.
 When the Omarchy profile is run with `--packages`, it installs the minimal Arch
-build dependencies `re2c` and `gd` through `omarchy pkg add`; these are required
-to build the mise-managed PHP runtime used by PHPActor. It also installs `ggg`
+build dependencies through `omarchy pkg add`: `re2c` and `gd` for the
+mise-managed PHP runtime used by PHPActor, and `git`, `make` and `gawk` for
+Ble.sh. It also installs `ggg`
 and `ggw` as mise-backed commands through `omarchy mise install`.
 
 ## Profiles
@@ -124,6 +125,16 @@ shells that already inherited an empty tmux environment, so `open .` keeps
 opening Nautilus. The local Wayland socket is required; a stale `SSH_CONNECTION`
 inherited from tmux does not block the restore.
 
+Both profiles link `config/starship.toml` to
+`${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml`. The short hostname is always
+shown on the right, including in local and SSH sessions. Omarchy's Bash needs
+[Ble.sh 0.4](https://starship.rs/advanced-config/#enable-right-prompt) to draw the
+right prompt. Setup builds a pinned Ble.sh source revision with Git, GNU make
+and GNU awk and installs it under `~/.local/share/blesh`, without root access.
+It backs up `.bashrc`, loads Ble.sh before Omarchy initializes Starship, and
+attaches it after local integrations with Ble.sh's fzf key-binding adapter.
+Open a new terminal after applying the profile.
+
 The Omarchy profile also links `bin/tailscale-config` into
 `~/.local/bin/tailscale-config`. It manages Tailscale exit nodes through an
 interactive menu or CLI commands and requires `tailscale` and Python 3; `gum`
@@ -151,12 +162,14 @@ symlink when migrating an existing installation.
 
 The macOS Zsh prompt uses Starship with the same compact layout as Omarchy:
 the last two directory components, Git branch/status and a cyan `❯` (`✗` after
-a failed command). ANSI colours follow the terminal's light/dark palette.
+a failed command). The short hostname (for example, `Ada`) appears on the right
+in both local and SSH sessions, including in the fallback prompt when Starship
+is unavailable. ANSI colours follow the terminal's light/dark palette.
 `config/starship.toml` is linked to `~/.config/starship.toml` (or
 `$XDG_CONFIG_HOME/starship.toml`), and the macOS mise manifest installs Starship.
 Setup backs up the old managed Powerlevel10k links and installed theme; Oh My
 Zsh still provides completion and shell helpers. Open a new shell after
-migrating. Omarchy keeps its own native Starship configuration.
+migrating. Omarchy uses the same shared Starship configuration.
 
 Neovim's Vue support runs `vue_ls` alongside `vtsls` and the mise-managed
 `@vue/typescript-plugin`. Vue uses vtsls's TypeScript SDK to avoid an incompatible

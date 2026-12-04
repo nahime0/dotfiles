@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -113,6 +114,29 @@ class InstallTests(unittest.TestCase):
                        env=self.env, capture_output=True, text=True, check=True)
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_omarchy_profile_dry_run_reaches_prompt_without_cursor_or_theme(self):
+        tools = Path(self.temp.name) / "tools"
+        tools.mkdir()
+        (tools / "python3").symlink_to(sys.executable)
+        env = dict(self.env, PATH=f"{tools}:/usr/bin:/bin", DOTFILES_APPLY="false")
+        for cursor_available in (False, True):
+            with self.subTest(cursor_available=cursor_available):
+                if cursor_available:
+                    cursor = tools / "cursor"
+                    cursor.write_text("#!/bin/sh\nexit 0\n")
+                    cursor.chmod(0o755)
+                result = subprocess.run(
+                    ["/bin/bash", "-c", 'set -euo pipefail; '
+                     'source "$DOTFILES_ROOT/lib/install.sh"; '
+                     'source "$DOTFILES_ROOT/profiles/omarchy/install.sh"'],
+                    env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0,
+                                 result.stdout[-3000:] + result.stderr)
+                self.assertIn("akinomyoga/ble.sh.git", result.stdout)
+                self.assertIn("starship.toml", result.stdout)
+                self.assertIn("load Ble.sh at the start", result.stdout)
+                self.assertEqual(list(self.home.iterdir()), [])
+
     def test_incompatible_profile_is_rejected_before_writes(self):
         profile = "omarchy" if os.uname().sysname == "Darwin" else "macos"
         result = subprocess.run(
@@ -168,6 +192,63 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((self.home / "custom config/starship.toml").resolve(), ROOT / "config/starship.toml")
         self.assertEqual(link.resolve(), local_config.resolve())
         self.assertEqual(local_config.read_text(), "# independent local config\n")
+        self.assertFalse(self.backups.exists())
+
+    def test_blesh_startup_order_preserves_local_config_and_reapplies(self):
+        target = self.home / ".bashrc"
+        original = ('[[ $- != *i* ]] && return\n'
+                    'printf "omarchy\\n" >> "$HOME/startup-order"\n')
+        target.write_text(original)
+        target.chmod(0o640)
+        ble = self.home / ".local/share/blesh/ble.sh"
+        ble.parent.mkdir(parents=True)
+        ble.write_text('printf "load\\n" >> "$HOME/startup-order"\n'
+                       'BLE_VERSION=0.4\n'
+                       'bleopt() { :; }\n'
+                       'ble-import() { printf "fzf\\n" >> "$HOME/startup-order"; }\n'
+                       'ble-attach() { printf "attach\\n" >> "$HOME/startup-order"; }\n')
+        script = ('source "$DOTFILES_ROOT/profiles/omarchy/shell/install.sh"; '
+                  'configure_blesh_startup')
+        prompt = self.home / ".config/bash/prompt.sh"
+        prompt.parent.mkdir(parents=True)
+        prompt.symlink_to(ROOT / "profiles/omarchy/shell/prompt.sh")
+        self.public(script)
+        self.assertIn(original, target.read_text())
+        self.assertEqual((self.backups / ".bashrc").read_text(), original)
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o640)
+        inode = target.stat().st_ino
+        self.public(script)
+        self.assertEqual(target.stat().st_ino, inode)
+        self.assertFalse((self.backups / ".bashrc.1").exists())
+
+        # Application installers may append more local configuration later.
+        with target.open("a") as stream:
+            stream.write('printf "local\\n" >> "$HOME/startup-order"\n')
+        self.public(script)
+        env = dict(self.env, TERM="xterm-256color")
+        subprocess.run(["/bin/bash", "--noprofile", "--rcfile", str(target),
+                        "-ic", "exit"], env=env, capture_output=True, check=True)
+        order = self.home / "startup-order"
+        self.assertEqual(order.read_text().splitlines(),
+                         ["load", "omarchy", "local", "fzf", "attach"])
+        order.unlink()
+        subprocess.run(["/bin/bash", "-c", 'source "$HOME/.bashrc"'],
+                       env=env, capture_output=True, check=True)
+        self.assertFalse(order.exists())
+        subprocess.run(["/bin/bash", "--noprofile", "--rcfile", str(target),
+                        "-ic", "exit"], env=dict(env, TERM="dumb"),
+                       capture_output=True, check=True)
+        self.assertEqual(order.read_text().splitlines(), ["omarchy", "local"])
+
+    def test_blesh_startup_dry_run_does_not_change_home(self):
+        script = ('source "$DOTFILES_ROOT/profiles/omarchy/shell/install.sh"; '
+                  'configure_blesh_startup')
+        self.public(script, apply=False)
+        self.assertEqual(list(self.home.iterdir()), [])
+        target = self.home / ".bashrc"
+        target.write_text("# local Bash configuration\n")
+        self.public(script, apply=False)
+        self.assertEqual(target.read_text(), "# local Bash configuration\n")
         self.assertFalse(self.backups.exists())
 
     @unittest.skipUnless(PRIVATE_AVAILABLE and os.uname().sysname == "Darwin",

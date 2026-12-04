@@ -1,7 +1,14 @@
-# Matches the live Omarchy prompt on Arc. ANSI colours follow the terminal theme.
+# Shared by macOS and Omarchy. ANSI colours follow the terminal theme.
 add_newline = true
 command_timeout = 200
 format = "[$directory$git_branch$git_status]($style)$character"
+right_format = "$hostname"
+
+[hostname]
+ssh_only = false
+format = "[$hostname]($style)"
+style = "cyan"
+trim_at = "."
 
 [character]
 error_symbol = "[✗](bold cyan)"

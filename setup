@@ -72,7 +72,7 @@ if [[ "$packages" == true ]]; then
   command -v mise >/dev/null 2>&1 || die "mise is required to install profile tools"
   if [[ "$profile" == omarchy ]]; then
     command -v omarchy >/dev/null 2>&1 || die "The omarchy command was not found"
-    run omarchy pkg add re2c gd
+    run omarchy pkg add re2c gd git make gawk
     run omarchy mise install github:illegalstudio/ggg ggg
     run omarchy mise install github:illegalstudio/ggw ggw
   fi
