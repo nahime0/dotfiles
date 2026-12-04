@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import socket
 import stat
 import subprocess
@@ -118,12 +119,19 @@ class InstallTests(unittest.TestCase):
         tools = Path(self.temp.name) / "tools"
         tools.mkdir()
         (tools / "python3").symlink_to(sys.executable)
-        env = dict(self.env, PATH=f"{tools}:/usr/bin:/bin", DOTFILES_APPLY="false")
+        # Exclude machine-local applications, especially /usr/bin/cursor on
+        # Omarchy, so both absence and presence are exercised deterministically.
+        for name in ("bash", "uname", "date", "dirname", "basename", "grep",
+                     "sed", "head", "tail", "awk", "git"):
+            (tools / name).symlink_to(shutil.which(name))
+        env = dict(self.env, PATH=str(tools), DOTFILES_APPLY="false")
         for cursor_available in (False, True):
             with self.subTest(cursor_available=cursor_available):
                 if cursor_available:
                     cursor = tools / "cursor"
-                    cursor.write_text("#!/bin/sh\nexit 0\n")
+                    cursor.write_text('#!/bin/sh\n'
+                                      '/bin/mkdir -p "$HOME/cursor-was-invoked"\n'
+                                      'exit 1\n')
                     cursor.chmod(0o755)
                 result = subprocess.run(
                     ["/bin/bash", "-c", 'set -euo pipefail; '

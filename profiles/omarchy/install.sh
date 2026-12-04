@@ -7,6 +7,12 @@ install_cursor_extension() {
   local extension=$1
   command -v cursor >/dev/null 2>&1 || return 0
   [[ "$extension" =~ ^[a-zA-Z0-9._-]+$ ]] || return 0
+  # Even --list-extensions initializes Cursor's cache and user directories.
+  # A dry run must not invoke the application.
+  if [[ "$DOTFILES_APPLY" != true ]]; then
+    run cursor --install-extension "$extension"
+    return
+  fi
   cursor --list-extensions 2>/dev/null | grep -Fxiq "$extension" || run cursor --install-extension "$extension"
 }
 
