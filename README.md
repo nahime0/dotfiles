@@ -352,7 +352,7 @@ If you could only pick 5: **fzf**, **zoxide**, **eza**, **ripgrep**, **lazygit**
 
 # Keybindings
 
-All configured keybindings (AeroSpace, Neovim, fzf) are documented in
+All configured keybindings (Tmux, Neovim, Vimium, fzf) are documented in
 [docs/keymap.md](docs/keymap.md).
 
 # Credits

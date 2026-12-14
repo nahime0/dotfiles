@@ -55,11 +55,7 @@ repoint_zshrc_source() {
 repoint_zshrc_source "$HOME/.zshrc" "$zshrc_source_line"
 ensure_source_line "$HOME/.zshrc" "$zshrc_source_line"
 
-link_file "$DOTFILES_ROOT/config/aerospace" "$HOME/.config/aerospace"
 link_file "$DOTFILES_ROOT/config/hammerspoon" "$HOME/.hammerspoon"
-if [[ -d "/Applications/Space Rabbit.app" ]]; then
-  run "$DOTFILES_ROOT/config/hammerspoon/Spoons/Spaces.spoon/configure-space-rabbit"
-fi
 link_file "$DOTFILES_ROOT/config/phpactor" "$HOME/.config/phpactor"
 link_file "$DOTFILES_ROOT/config/micro" "$HOME/.config/micro"
 link_file "$DOTFILES_ROOT/config/ideavim/ideavimrc" "$HOME/.ideavimrc"

@@ -94,8 +94,3 @@ log_message "Created symbolic link for PHPactor config file..."
 rm -rf $HOME/.config/micro
 ln -s $DIR/config/micro $HOME/.config/micro
 log_message "Created symbolic link for Micro config file..."
-
-# AeroSpace
-rm -rf $HOME/.config/aerospace
-ln -s $DIR/config/aerospace $HOME/.config/aerospace
-log_message "Created symbolic link for AeroSpace config file..."
