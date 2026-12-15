@@ -156,7 +156,10 @@ longer bootstraps Homebrew.
 
 Zsh uses the native 1Password SSH agent socket. Git commit signing uses
 `/Applications/1Password.app/Contents/MacOS/op-ssh-sign`, including when Git runs
-from a graphical application. Install 1Password at its standard application
+from a graphical application. Macs migrated to the system SSH agent by the
+private repository (`~/.ssh/1password/.system-agent`) instead export the
+`~/.ssh/system-agent.sock` link when it is valid, and the optional
+`~/.config/git/system-agent-signing` include switches signing to `ssh-keygen`. Install 1Password at its standard application
 path and enable its SSH agent. Setup backs up the old managed signing-wrapper
 symlink when migrating an existing installation.
 

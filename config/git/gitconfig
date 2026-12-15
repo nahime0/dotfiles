@@ -36,5 +36,9 @@
     stap = stash pop
 [gpg "ssh"]
 	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+# Present only on Macs migrated to the system SSH agent (dotfiles-private).
+# Git ignores a missing include; when present, its ssh-keygen signer wins.
+[include]
+    path = ~/.config/git/system-agent-signing
 [diff]
     external = difft

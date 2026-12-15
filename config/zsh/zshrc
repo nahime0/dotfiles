@@ -214,8 +214,14 @@ export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$
 # Path for .local bin
 export PATH="$HOME/.local/bin:$PATH"
 
-# 1Password's native macOS socket stays stable across shells and tmux sessions.
-export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+# Migrated Macs use the launchd system agent through the stable link kept by
+# ssh-add-all (dotfiles-private). Otherwise, and while the link is stale, use
+# 1Password's native socket, which stays stable across shells and tmux sessions.
+if [[ -f "$HOME/.ssh/1password/.system-agent" && -S "$HOME/.ssh/system-agent.sock" ]]; then
+  export SSH_AUTH_SOCK="$HOME/.ssh/system-agent.sock"
+else
+  export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+fi
 
 # Shell helpers for:
 # - ggg
