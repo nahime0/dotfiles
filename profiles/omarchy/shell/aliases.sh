@@ -1,7 +1,11 @@
 # Portable personal aliases loaded after Omarchy's Bash defaults.
 
-# Use 1Password for SSH clients and Git commit signing in interactive shells.
-export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
+# Select the SSH agent for Git signing and interactive shell commands.
+if [[ -f "$HOME/.ssh/1password/.system-agent" ]]; then
+  export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gcr/ssh"
+else
+  export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
+fi
 
 # Media
 alias get-music="yt-dlp -o '%(playlist_index)02d - %(title)s.%(ext)s' -x --audio-format mp3 --audio-quality 0 --embed-thumbnail --add-metadata --parse-metadata ':%(meta_comment)s' --parse-metadata ':%(meta_synopsis)s' --parse-metadata ':%(meta_description)s' --parse-metadata 'playlist_index:%(track_number)s'"
