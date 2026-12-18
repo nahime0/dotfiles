@@ -223,7 +223,8 @@ The modules provide:
 - Super+C/V support for Herdr, with the existing terminal behavior elsewhere;
 - fullscreen RustDesk shortcut forwarding, keeping Super+1 as a local exit;
 - automatic-focus protection for terminals and Brave, floating Nautilus,
-  border resizing, natural scrolling and Right Alt Compose;
+  border resizing, natural scrolling, Right Alt Compose and Right Ctrl as
+  Super (swapped with Right Win, which becomes Ctrl);
 - the personal workspace widget, glassy bar, clock format, tray pins and dock
   preferences, plus the Call Recorder menu entry.
 
